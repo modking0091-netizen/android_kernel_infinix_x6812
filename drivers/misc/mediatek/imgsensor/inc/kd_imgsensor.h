@@ -418,6 +418,7 @@
 #define GC02M0_SENSOR_ID2                       0x02d2
 #define GC02K0_SENSOR_ID                        0x2385
 #define OV16A10_SENSOR_ID                       0x561641
+#define GC08A3_SENSOR_ID                        0x08a3
 #define GC02M1B_SENSOR_ID                       0x02e0
 #define GC02M1B_SENSOR_ID1                      (0x02e0 + 2)
 #define GC02M1B_SUNNY_SENSOR_INDIA_ID    (0x02e0 + 5)
@@ -686,6 +687,7 @@
 #define SENSOR_DRVNAME_OV16A10_MIPI_RAW         "ov16a10_mipi_raw"
 #define SENSOR_DRVNAME_GC02M1B_MIPI_MONO        "gc02m1b_mipi_mono"
 #define SENSOR_DRVNAME_GC02M1B_SUNNY_MIPI_RAW   "gc02m1b_sunny_mipi_raw"
+#define SENSOR_DRVNAME_GC08A3_MIPI_RAW          "gc08a3_mipi_raw"
 #define SENSOR_DRVNAME_GC02M1B_MIPI_RAW   "gc02m1b_mipi_raw"
 #define SENSOR_DRVNAME_OV02B1B_OFILM_MIPI_RAW   "ov02b1b_ofilm_mipi_raw"
 #define SENSOR_DRVNAME_OV48C_MIPI_RAW           "ov48c_mipi_raw"
