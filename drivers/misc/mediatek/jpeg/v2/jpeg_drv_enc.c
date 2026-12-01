@@ -94,7 +94,7 @@ unsigned int jpeg_drv_enc_set_src_buf(
 	unsigned int ret = 1;
 
 	if (yuv_format == 0x00 || yuv_format == 0x01) {
-		if ((mem_stride & 0x1f) || (img_stride & 0x1f)) {
+		if ((mem_stride & 0x0f) || (img_stride & 0x0f)) {
 			JPEG_MSG
 			("JPGENC:imag/mem stride not align fmt %x(%x/%x)\n",
 			 yuv_format, mem_stride, img_stride);
