@@ -540,8 +540,10 @@ int imgsensor_set_driver(struct IMGSENSOR_SENSOR *psensor)
 				for (j = 0;
 				    j < MAX_NUM_OF_SUPPORT_SENSOR;
 				    j++) {
-					if (pSensorList[j].init == NULL)
+					if (pSensorList[j].id == 0 && pSensorList[j].init == NULL)
 						break;
+					if (pSensorList[j].init == NULL)
+						continue;
 					else if (!strcmp(
 						    driver_name,
 						    pSensorList[j].name)) {
