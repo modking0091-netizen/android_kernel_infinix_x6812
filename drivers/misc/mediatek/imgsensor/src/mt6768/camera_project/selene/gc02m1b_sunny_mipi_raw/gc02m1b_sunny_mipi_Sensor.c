@@ -855,7 +855,7 @@ static kal_uint32 get_imgsensor_id(UINT32 *sensor_id)
 				gc02m1_read_otp();
 				return ERROR_NONE;
 			}
-			LOG_INF("Read sensor id fail, write id: 0x%x, id: 0x%x\n", imgsensor.i2c_write_id, *sensor_id);
+			pr_info("gc02m1b Read sensor id fail, write id: 0x%x, id: 0x%x\n", imgsensor.i2c_write_id, *sensor_id);
 			retry--;
 		} while (retry > 0);
 		i++;
