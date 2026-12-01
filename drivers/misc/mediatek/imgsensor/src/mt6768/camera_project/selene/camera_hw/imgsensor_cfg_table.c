@@ -295,10 +295,12 @@ struct IMGSENSOR_HW_POWER_SEQ sensor_power_sequence[] = {
     {
 		SENSOR_DRVNAME_GC02M1B_MIPI_RAW,
 		{
-			{SensorMCLK, Vol_High, 1},
+			{PDN, Vol_Low, 1},
 			{RST, Vol_Low, 1},
 			{DOVDD, Vol_1800, 1},
-			{AVDD, Vol_2800, 0},
+			{DVDD, Vol_1200, 1},
+			{AVDD, Vol_2800, 1},
+			{SensorMCLK, Vol_High, 1},
 			{RST, Vol_High, 2},
 		},
     },
