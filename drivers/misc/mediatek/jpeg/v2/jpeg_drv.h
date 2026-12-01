@@ -608,6 +608,7 @@ struct JPEG_ENC_DRV_IN {
 #ifdef CONFIG_MTK_SEC_JPEG_SUPPORT
 	bool		 bSecure;
 #endif
+	unsigned int reserved[4];
 };
 
 
