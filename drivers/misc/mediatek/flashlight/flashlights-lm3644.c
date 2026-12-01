@@ -301,6 +301,8 @@ static int lm3644_enable_ch2(void)
 
 static int lm3644_enable(int channel)
 {
+	if (!use_count)
+		lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN, LM3644_PINCTRL_PINSTATE_HIGH);
 	if (channel == LM3644_CHANNEL_CH1)
 		lm3644_enable_ch1();
 	else if (channel == LM3644_CHANNEL_CH2)
@@ -559,13 +561,13 @@ static int lm3644_ioctl(unsigned int cmd, unsigned long arg)
 		break;
 
 	case FLASH_IOC_SET_DUTY:
-		pr_debug("FLASH_IOC_SET_DUTY(%d): %d\n",
+		pr_info("FLASH_IOC_SET_DUTY(%d): %d\n",
 				channel, (int)fl_arg->arg);
 		lm3644_set_level(channel, fl_arg->arg);
 		break;
 
 	case FLASH_IOC_SET_ONOFF:
-		pr_debug("FLASH_IOC_SET_ONOFF(%d): %d\n",
+		pr_info("FLASH_IOC_SET_ONOFF(%d): %d\n",
 				channel, (int)fl_arg->arg);
 		if (fl_arg->arg == 1) {
 			if (lm3644_timeout_ms[channel]) {
