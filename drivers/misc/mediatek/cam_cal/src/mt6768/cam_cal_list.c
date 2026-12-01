@@ -45,7 +45,7 @@ struct stCAM_CAL_LIST_STRUCT g_camCalList[] = {
 	/*Below is commom sensor */
 #ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	{OV50C40_OFILM_MAIN_SENSOR_ID, 0xA2, Common_read_region},
-	{S5KJN1_OFILM_MAIN_SENSOR_ID, 0xA2, Common_read_region},
+	{S5KJN1_OFILM_MAIN_SENSOR_ID, 0xA0, Common_read_region},
 	{OV50C40_QTECH_MAIN_SENSOR_ID, 0xA2, Common_read_region},
 	{GC02M1_MACRO_AAC_SENSOR_ID, 0xA4, Common_read_region},
 	{GC02M1_MACRO_SY_SENSOR_ID, 0xA4, Common_read_region},
@@ -56,7 +56,7 @@ struct stCAM_CAL_LIST_STRUCT g_camCalList[] = {
 	{GC02M1B_SENSOR_ID1, 0xA2, gc02m1_read_otp_info},
 	{OV02B1B_OFILM_SENSOR_ID, 0xA2, ov02b1b_read_otp_info},
 	{OV50C40_OFILM_MAIN_SENSOR_INDIA_ID, 0xA2, Common_read_region},
-	{S5KJN1_OFILM_MAIN_SENSOR_INDIA_ID, 0xA2, Common_read_region},
+	{S5KJN1_OFILM_MAIN_SENSOR_INDIA_ID, 0xA0, Common_read_region},
 	{OV50C40_QTECH_MAIN_SENSOR_INDIA_ID, 0xA2, Common_read_region},
 	{GC02M1_MACRO_AAC_SENSOR_INDIA_ID, 0xA4, Common_read_region},
 	{GC02M1_MACRO_SY_SENSOR_INDIA_ID, 0xA4, Common_read_region},
