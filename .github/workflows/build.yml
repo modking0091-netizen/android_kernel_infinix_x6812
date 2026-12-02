@@ -13,7 +13,16 @@ on:
 
 jobs:
   build:
+    name: build-${{ matrix.variant }}
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: ksu
+            enable_ksu: true
+          - variant: nonksu
+            enable_ksu: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,8 +54,11 @@ jobs:
           rm -f clang.tar.gz
 
       - name: Setup KernelSU
+        if: matrix.enable_ksu
         run: |
           curl -LSs "https://raw.githubusercontent.com/tiann/KernelSU/v0.9.5/kernel/setup.sh" | bash -s v0.9.5
+          DEFCONFIG="${{ github.event.inputs.defconfig || 'x6812_defconfig' }}"
+          printf '\nCONFIG_KSU=y\nCONFIG_KPROBES=y\nCONFIG_HAVE_KPROBES=y\nCONFIG_KPROBE_EVENTS=y\nCONFIG_OVERLAY_FS=y\n' >> "arch/arm64/configs/$DEFCONFIG"
 
       - name: Build Kernel
         run: |
@@ -54,7 +66,7 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           DEFCONFIG="${{ github.event.inputs.defconfig || 'x6812_defconfig' }}"
-          echo "Building defconfig: $DEFCONFIG"
+          echo "Building defconfig: $DEFCONFIG (variant: ${{ matrix.variant }})"
 
           MAKE_ARGS=(
             O=out
@@ -89,6 +101,6 @@ jobs:
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: x6812-kernel-${{ github.sha }}
+          name: x6812-kernel-${{ matrix.variant }}-${{ github.sha }}
           path: artifacts/
           retention-days: 14
