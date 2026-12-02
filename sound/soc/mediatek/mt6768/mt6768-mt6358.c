@@ -288,12 +288,12 @@ static int tran_2n1_spk_set(struct snd_kcontrol *kcontrol,
 	tran_audio_dt_init();
 	tran_2n1_spk_on = !!ucontrol->value.integer.value[0];
 	if (tran_2n1_spk_on) {
-		tran_ext_amp_pulse(tran_extamp_gpio, false, 0);
+		tran_ext_amp_pulse(tran_dual_spk_gpio, false, 0);
 		mode = tran_amp_type ? tran_fs_rcv_mode : tran_rcv_mode;
-		tran_ext_amp_pulse(tran_dual_spk_gpio, true, mode);
+		tran_ext_amp_pulse(tran_extamp_gpio, true, mode);
 		msleep(40);
 	} else {
-		tran_ext_amp_pulse(tran_dual_spk_gpio, false, 0);
+		tran_ext_amp_pulse(tran_extamp_gpio, false, 0);
 	}
 	pr_info("tran_audio: 2n1_spk=%d\n", tran_2n1_spk_on);
 	return 0;
