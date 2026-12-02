@@ -288,6 +288,7 @@ static int tran_2n1_spk_set(struct snd_kcontrol *kcontrol,
 	tran_audio_dt_init();
 	tran_2n1_spk_on = !!ucontrol->value.integer.value[0];
 	if (tran_2n1_spk_on) {
+		tran_ext_amp_pulse(tran_extamp_gpio, false, 0);
 		mode = tran_amp_type ? tran_fs_rcv_mode : tran_rcv_mode;
 		tran_ext_amp_pulse(tran_dual_spk_gpio, true, mode);
 		msleep(40);
@@ -1240,6 +1241,11 @@ static int mt6768_mt6358_dev_probe(struct platform_device *pdev)
 	if (ret)
 		dev_err(&pdev->dev, "%s snd_soc_register_card fail %d\n",
 			__func__, ret);
+	else {
+		snd_soc_dapm_disable_pin(&card->dapm, EXT_SPK_AMP_W_NAME);
+		snd_soc_dapm_disable_pin(&card->dapm, EXT_RCV_AMP_W_NAME);
+		snd_soc_dapm_sync(&card->dapm);
+	}
 	return ret;
 }
 
