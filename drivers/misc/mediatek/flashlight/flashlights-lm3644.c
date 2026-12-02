@@ -965,6 +965,89 @@ static struct platform_device lm3644_platform_device[] = {
 MODULE_DEVICE_TABLE(platform, lm3644_platform_device);
 #endif
 
+
+static struct class *tran_torch_class;
+static struct device *tran_torch_dev;
+static struct class *tran_sub_torch_class;
+static struct device *tran_sub_torch_dev;
+static int tran_back_torch_level;
+static int tran_sub_torch_level;
+
+static ssize_t tran_torch_store_common(int channel, int *cur_level,
+		const char *buf, size_t size)
+{
+	int val = 0;
+	int level;
+
+	if (kstrtoint(buf, 10, &val))
+		return -EINVAL;
+
+	if (val > 0) {
+		if (!*cur_level)
+			lm3644_set_driver(1);
+		level = (val - 1 < LM3644_LEVEL_TORCH) ?
+			(val - 1) : (LM3644_LEVEL_TORCH - 1);
+		lm3644_set_level(channel, level);
+		lm3644_timeout_ms[channel] = 0;
+		lm3644_enable(channel);
+		*cur_level = val;
+	} else {
+		lm3644_disable(channel);
+		if (*cur_level)
+			lm3644_set_driver(0);
+		*cur_level = 0;
+	}
+	return size;
+}
+
+static ssize_t torch_level_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "%d\n", tran_back_torch_level);
+}
+
+static ssize_t torch_level_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	return tran_torch_store_common(LM3644_CHANNEL_CH2,
+			&tran_back_torch_level, buf, size);
+}
+static DEVICE_ATTR(torch_level, 0664, torch_level_show, torch_level_store);
+
+static ssize_t sub_torch_level_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "%d\n", tran_sub_torch_level);
+}
+
+static ssize_t sub_torch_level_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	return tran_torch_store_common(LM3644_CHANNEL_CH1,
+			&tran_sub_torch_level, buf, size);
+}
+static DEVICE_ATTR(sub_torch_level, 0664, sub_torch_level_show, sub_torch_level_store);
+
+static void tran_torch_sysfs_init(void)
+{
+	tran_torch_class = class_create(THIS_MODULE, "torch");
+	if (!IS_ERR(tran_torch_class)) {
+		tran_torch_dev = device_create(tran_torch_class,
+				NULL, 0, NULL, "torch");
+		if (!IS_ERR_OR_NULL(tran_torch_dev))
+			device_create_file(tran_torch_dev,
+					&dev_attr_torch_level);
+	}
+	tran_sub_torch_class = class_create(THIS_MODULE, "sub_torch");
+	if (!IS_ERR(tran_sub_torch_class)) {
+		tran_sub_torch_dev = device_create(tran_sub_torch_class,
+				NULL, 0, NULL, "sub_torch");
+		if (!IS_ERR_OR_NULL(tran_sub_torch_dev))
+			device_create_file(tran_sub_torch_dev,
+					&dev_attr_sub_torch_level);
+	}
+}
+
 static struct platform_driver lm3644_platform_driver = {
 	.probe = lm3644_probe,
 	.remove = lm3644_remove,
@@ -997,6 +1080,7 @@ static int __init flashlight_lm3644_init(void)
 		return ret;
 	}
 
+	tran_torch_sysfs_init();
 	pr_debug("Init done.\n");
 
 	return 0;
