@@ -22,6 +22,7 @@
 #include <linux/poll.h>
 #include <linux/spi/spi.h>
 #include <linux/uaccess.h>
+#include <linux/jiffies.h>
 #include <linux/wait.h>
 
 #ifdef CONFIG_SPI_MT65XX
@@ -62,6 +63,7 @@ struct tran_fp_data {
 	int spi_clk_enabled;
 	int irq_flag;
 	int cancel;
+	unsigned long reset_jiffies;
 	int fb_status;
 	wait_queue_head_t wq_irq_return;
 	struct mutex lock;
@@ -90,6 +92,8 @@ static void tran_fp_reset(struct tran_fp_data *fp)
 	}
 
 	fp->irq_flag = 0;
+	fp->reset_jiffies = jiffies;
+	pr_info_ratelimited("tran_fp: reset (was_enabled=%d)\n", was_enabled);
 	if (was_enabled && fp->irq > 0) {
 		irq_set_irqchip_state(fp->irq, IRQCHIP_STATE_PENDING, false);
 		enable_irq(fp->irq);
@@ -116,6 +120,9 @@ static void tran_fp_disable_irq(struct tran_fp_data *fp)
 static irqreturn_t tran_fp_irq_handler(int irq, void *handle)
 {
 	struct tran_fp_data *fp = handle;
+
+	if (time_before(jiffies, fp->reset_jiffies + msecs_to_jiffies(20)))
+		return IRQ_HANDLED;
 
 	fp->irq_flag = 1;
 	pm_wakeup_event(&fp->spi->dev, 1000);

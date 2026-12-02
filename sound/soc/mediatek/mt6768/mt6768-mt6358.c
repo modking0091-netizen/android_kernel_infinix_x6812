@@ -268,6 +268,44 @@ static void tran_ext_amp_pulse(int gpio, bool enable, u32 mode)
 	}
 }
 
+static int tran_2n1_spk_on;
+static const char *const tran_2n1_str[] = { "Off", "On" };
+static const struct soc_enum tran_2n1_enum =
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(tran_2n1_str), tran_2n1_str);
+
+static int tran_2n1_spk_get(struct snd_kcontrol *kcontrol,
+			    struct snd_ctl_elem_value *ucontrol)
+{
+	ucontrol->value.integer.value[0] = tran_2n1_spk_on;
+	return 0;
+}
+
+static int tran_2n1_spk_set(struct snd_kcontrol *kcontrol,
+			    struct snd_ctl_elem_value *ucontrol)
+{
+	u32 mode;
+
+	tran_audio_dt_init();
+	tran_2n1_spk_on = !!ucontrol->value.integer.value[0];
+	if (tran_2n1_spk_on) {
+		mode = tran_amp_type ? tran_fs_rcv_mode : tran_rcv_mode;
+		tran_ext_amp_pulse(tran_dual_spk_gpio, true, mode);
+		msleep(40);
+	} else {
+		tran_ext_amp_pulse(tran_dual_spk_gpio, false, 0);
+	}
+	pr_info("tran_audio: 2n1_spk=%d\n", tran_2n1_spk_on);
+	return 0;
+}
+
+static int tran_amp_pa_type_get(struct snd_kcontrol *kcontrol,
+				struct snd_ctl_elem_value *ucontrol)
+{
+	tran_audio_dt_init();
+	ucontrol->value.integer.value[0] = tran_amp_type;
+	return 0;
+}
+
 static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 					struct snd_kcontrol *kcontrol, int event)
 {
@@ -420,6 +458,10 @@ static const struct snd_soc_dapm_route mt6768_mt6358_routes[] = {
 
 static const struct snd_kcontrol_new mt6768_mt6358_controls[] = {
 	SOC_DAPM_PIN_SWITCH(EXT_SPK_AMP_W_NAME),
+	SOC_ENUM_EXT("Tran_2N1_Speaker_Switch", tran_2n1_enum,
+		     tran_2n1_spk_get, tran_2n1_spk_set),
+	SOC_SINGLE_EXT("Tran_Amp_PA_Type", SND_SOC_NOPM, 0, 1, 0,
+		       tran_amp_pa_type_get, NULL),
 /*K19A code for HQ-123483 by zhangpeng at 2021.3.22 start*/
 	SOC_DAPM_PIN_SWITCH(EXT_RCV_AMP_W_NAME),// ALPS05007528
 	SOC_ENUM_EXT("RCV_AMP_MODE", rcv_amp_type_enum,
