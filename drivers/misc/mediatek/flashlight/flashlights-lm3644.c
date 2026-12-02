@@ -536,6 +536,9 @@ static int lm3644_timer_cancel(int channel)
 /******************************************************************************
  * Flashlight operations
  *****************************************************************************/
+static int lm3644_slide_level[LM3644_CHANNEL_NUM];
+static int lm3644_set_driver(int set);
+
 static int lm3644_ioctl(unsigned int cmd, unsigned long arg)
 {
 	struct flashlight_dev_arg *fl_arg;
@@ -993,7 +996,6 @@ static struct class *tran_sub_torch_class;
 static struct device *tran_sub_torch_dev;
 static int tran_back_torch_level;
 static int tran_sub_torch_level;
-static int lm3644_slide_level[LM3644_CHANNEL_NUM];
 
 static ssize_t tran_torch_store_common(int channel, int *cur_level,
 		const char *buf, size_t size)
