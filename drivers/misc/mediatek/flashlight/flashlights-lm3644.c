@@ -606,6 +606,27 @@ static int lm3644_ioctl(unsigned int cmd, unsigned long arg)
 		fl_arg->arg = LM3644_HW_TIMEOUT;
 		break;
 
+	case _IOR('S', 254, int):
+		{
+			int s_arg = (int)fl_arg->arg;
+			if (s_arg != lm3644_slide_level[channel]) {
+				if (s_arg > 0) {
+					int lvl = (s_arg * (LM3644_LEVEL_TORCH - 1)) / 100;
+					if (!lm3644_slide_level[channel])
+						lm3644_set_driver(1);
+					lm3644_set_level(channel, lvl);
+					lm3644_timeout_ms[channel] = 0;
+					lm3644_enable(channel);
+				} else {
+					lm3644_disable(channel);
+					if (lm3644_slide_level[channel])
+						lm3644_set_driver(0);
+				}
+				lm3644_slide_level[channel] = s_arg;
+			}
+		}
+		break;
+
 	default:
 		pr_info("No such command and arg(%d): (%d, %d)\n",
 				channel, _IOC_NR(cmd), (int)fl_arg->arg);
@@ -972,6 +993,7 @@ static struct class *tran_sub_torch_class;
 static struct device *tran_sub_torch_dev;
 static int tran_back_torch_level;
 static int tran_sub_torch_level;
+static int lm3644_slide_level[LM3644_CHANNEL_NUM];
 
 static ssize_t tran_torch_store_common(int channel, int *cur_level,
 		const char *buf, size_t size)
