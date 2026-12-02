@@ -276,7 +276,7 @@ int soter_open_session(struct tee_context *ctx,
 		msg_arg->ret = TEEC_ERROR_COMMUNICATION;
 		msg_arg->ret_origin = TEEC_ORIGIN_COMMS;
 	} else {
-		pr_err("isee_tee: open_session ret=0x%x origin=0x%x sess=%u\n",
+		pr_debug("isee_tee: open_session ret=0x%x origin=0x%x sess=%u\n",
 			msg_arg->ret, msg_arg->ret_origin, msg_arg->session);
 	}
 

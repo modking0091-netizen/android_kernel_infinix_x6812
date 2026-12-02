@@ -72,6 +72,11 @@ static struct tran_fp_data *g_fp;
 
 static void tran_fp_reset(struct tran_fp_data *fp)
 {
+	int was_enabled = fp->irq_enabled;
+
+	if (was_enabled && fp->irq > 0)
+		disable_irq(fp->irq);
+
 	if (fp->st_rst_l && fp->st_rst_h) {
 		pinctrl_select_state(fp->pinctrl, fp->st_rst_l);
 		mdelay(2);
@@ -83,11 +88,18 @@ static void tran_fp_reset(struct tran_fp_data *fp)
 		gpio_direction_output(fp->reset_gpio, 1);
 		mdelay(5);
 	}
+
+	fp->irq_flag = 0;
+	if (was_enabled && fp->irq > 0) {
+		irq_set_irqchip_state(fp->irq, IRQCHIP_STATE_PENDING, false);
+		enable_irq(fp->irq);
+	}
 }
 
 static void tran_fp_enable_irq(struct tran_fp_data *fp)
 {
 	if (fp->irq > 0 && !fp->irq_enabled) {
+		irq_set_irqchip_state(fp->irq, IRQCHIP_STATE_PENDING, false);
 		enable_irq(fp->irq);
 		fp->irq_enabled = 1;
 	}
@@ -106,7 +118,7 @@ static irqreturn_t tran_fp_irq_handler(int irq, void *handle)
 	struct tran_fp_data *fp = handle;
 
 	fp->irq_flag = 1;
-	pm_wakeup_event(&fp->spi->dev, 2000);
+	pm_wakeup_event(&fp->spi->dev, 1000);
 	wake_up_interruptible(&fp->wq_irq_return);
 	return IRQ_HANDLED;
 }

@@ -26,7 +26,7 @@ int send_fp_command(void *buffer, unsigned long size)
 {
 	int ret = 0;
 
-	IMSG_INFO("TEEI start %s\n", __func__);
+	IMSG_DEBUG("TEEI start %s\n", __func__);
 
 	if (buffer == NULL || size < 1)
 		return -1;
@@ -52,6 +52,6 @@ release_2:
 		context_initialized = 0;
 	}
 release_1:
-	IMSG_INFO("TEEI end of %s\n", __func__);
+	IMSG_DEBUG("TEEI end of %s\n", __func__);
 	return ret;
 }
