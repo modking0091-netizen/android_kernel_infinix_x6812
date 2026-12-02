@@ -44,6 +44,10 @@ jobs:
           tar -xzf clang.tar.gz -C ~/clang-r383902
           rm -f clang.tar.gz
 
+      - name: Setup KernelSU
+        run: |
+          curl -LSs "https://raw.githubusercontent.com/tiann/KernelSU/v0.9.5/kernel/setup.sh" | bash -s v0.9.5
+
       - name: Build Kernel
         run: |
           export PATH="$HOME/clang-r383902/bin:$PATH"
