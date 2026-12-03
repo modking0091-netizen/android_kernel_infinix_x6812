@@ -3034,6 +3034,11 @@ static int rt9471_probe(struct i2c_client *client,
 		goto err_check_chg;
 	}
 
+#if defined(CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT) && !defined(CONFIG_TCPC_CLASS)
+	rt9471_irq_unmask(chip, 0); /* bc12_done */
+	rt9471_irq_unmask(chip, 1); /* detach */
+	rt9471_irq_unmask(chip, 7); /* vbus_gd */
+#endif
 	ret = rt9471_init_irq(chip);
 	if (ret < 0) {
 		dev_notice(chip->dev, "%s init irq fail(%d)\n", __func__, ret);

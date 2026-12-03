@@ -339,9 +339,9 @@ static int ps_recv_data(struct data_unit_t *event, void *reserved)
 	if (!obj)
 		return 0;
 
-	pr_info_ratelimited("[ALS/PS] ps_recv_data: action=%d en=%d oneshot=%d\n",
+	pr_info_ratelimited("[ALS/PS] ps_recv_data: action=%d en=%d oneshot=%d steps=%d\n",
 		event->flush_action, READ_ONCE(obj->ps_android_enable),
-		event->proximity_t.oneshot);
+		event->proximity_t.oneshot, event->proximity_t.steps);
 	if (event->flush_action == FLUSH_ACTION)
 		err = ps_flush_report();
 	else if (event->flush_action == DATA_ACTION &&
@@ -368,9 +368,9 @@ static int als_recv_data(struct data_unit_t *event, void *reserved)
 	if (!obj)
 		return 0;
 
-	pr_info_ratelimited("[ALS/PS] ps_recv_data: action=%d en=%d oneshot=%d\n",
+	pr_info_ratelimited("[ALS/PS] ps_recv_data: action=%d en=%d oneshot=%d steps=%d\n",
 		event->flush_action, READ_ONCE(obj->ps_android_enable),
-		event->proximity_t.oneshot);
+		event->proximity_t.oneshot, event->proximity_t.steps);
 	if (event->flush_action == FLUSH_ACTION)
 		err = als_flush_report();
 	else if ((event->flush_action == DATA_ACTION) &&
