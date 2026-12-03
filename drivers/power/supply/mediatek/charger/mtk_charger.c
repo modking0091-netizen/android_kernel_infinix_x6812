@@ -2492,24 +2492,32 @@ static int mtk_charger_parse_dt(struct charger_manager *info,
 		info->data.jeita_temp_t3_to_t4_cc = val;
 		chr_err("use JEITA_TEMP_T3_TO_T4_CC:%d\n",
 			info->data.jeita_temp_t3_to_t4_cc);
+	} else {
+		info->data.jeita_temp_t3_to_t4_cc = 1500000;
 	}
 
 	if (of_property_read_u32(np, "jeita_temp_t2_to_t3_cc", &val) >= 0) {
 		info->data.jeita_temp_t2_to_t3_cc = val;
 		chr_err("use default JEITA_TEMP_T2_TO_T3_CC:%d\n",
 			info->data.jeita_temp_t2_to_t3_cc);
+	} else {
+		info->data.jeita_temp_t2_to_t3_cc = 3000000;
 	}
 
 	if (of_property_read_u32(np, "jeita_temp_t1_to_t2_cc", &val) >= 0) {
 		info->data.jeita_temp_t1_to_t2_cc = val;
 		chr_err("use default JEITA_TEMP_T1_TO_T2_CC:%d\n",
 			info->data.jeita_temp_t1_to_t2_cc);
+	} else {
+		info->data.jeita_temp_t1_to_t2_cc = 2000000;
 	}
 
 	if (of_property_read_u32(np, "jeita_temp_t0_to_t1_cc", &val) >= 0) {
 		info->data.jeita_temp_t0_to_t1_cc = val;
 		chr_err("use default JEITA_TEMP_T0_TO_T1_CC:%d\n",
 			info->data.jeita_temp_t0_to_t1_cc);
+	} else {
+		info->data.jeita_temp_t0_to_t1_cc = 1000000;
 	}
 	/*K19A HQ-124114 K19A charger of jeita by wangqi at 2021/4/16 start*/
 	if (of_property_read_u32(np, "jeita_temp_below_t0_cc", &val) >= 0) {

@@ -1984,6 +1984,11 @@ static int mtk_hp_spk_enable(struct mt6358_priv *priv)
 			0x3 << 2, 0x1 << 2);
 	/* Switch HS MUX to audio DAC */
 	regmap_write(priv->regmap, MT6358_AUDDEC_ANA_CON6, 0x009b);
+	/* Sync LOL PGA gain with HPOUTR instead of leaving at -10dB */
+	regmap_update_bits(priv->regmap, MT6358_ZCD_CON1,
+			DL_GAIN_REG_MASK,
+			(priv->ana_gain[AUDIO_ANALOG_VOLUME_HPOUTR] << 7) |
+			priv->ana_gain[AUDIO_ANALOG_VOLUME_HPOUTR]);
 /*K19A code for K19A-56 by zhangpeng at 2021/4/20 end*/
 
 /*K19A code for WXYFB-1015 by xuqingli at 2021/4/20 start*/
