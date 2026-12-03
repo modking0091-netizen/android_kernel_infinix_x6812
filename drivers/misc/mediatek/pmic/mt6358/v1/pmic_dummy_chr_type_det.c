@@ -98,8 +98,12 @@ static int chrdet_inform_psy_changed(enum charger_type chg_type,
 }
 
 
+extern enum charger_type __attribute__((weak)) rt9471_detect_charger_type(void);
+
 int hw_charging_get_charger_type(void)
 {
+	if (rt9471_detect_charger_type)
+		return rt9471_detect_charger_type();
 	return STANDARD_HOST;
 }
 
@@ -126,9 +130,16 @@ void do_charger_detect(void)
 	if (pmic_get_register_value(PMIC_RGS_CHRDET)) {
 		pr_info("charger type: charger IN\n");
 		g_chr_type = hw_charging_get_charger_type();
+		if (!chrdet_psy)
+			chrdet_psy = power_supply_get_by_name("charger");
 		if (chrdet_psy)
 			chrdet_inform_psy_changed(g_chr_type, 1);
-		mt_usb_connect();
+		if (g_chr_type == STANDARD_HOST ||
+		    g_chr_type == CHARGING_HOST ||
+		    g_chr_type == NONSTANDARD_CHARGER)
+			mt_usb_connect();
+		else
+			mt_usb_disconnect();
 	} else {
 		pr_info("charger type: charger OUT\n");
 		g_chr_type = CHARGER_UNKNOWN;

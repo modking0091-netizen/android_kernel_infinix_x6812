@@ -2818,6 +2818,67 @@ static int rt9471_enable_cable_drop_comp(struct charger_device *chg_dev,
 	return rt9471_enable_pump_express(chip, true);
 }
 
+static struct rt9471_chip *g_rt9471_primary;
+extern void Charger_Detect_Init(void);
+extern void Charger_Detect_Release(void);
+
+enum charger_type rt9471_detect_charger_type(void)
+{
+	struct rt9471_chip *chip = g_rt9471_primary;
+	int ret, i;
+	u8 regval = 0, port = RT9471_PORTSTAT_NOINFO;
+	enum charger_type type = STANDARD_HOST;
+
+	if (!chip)
+		return STANDARD_HOST;
+
+	Charger_Detect_Init();
+	ret = rt9471_toggle_bc12(chip);
+	if (ret < 0)
+		goto out;
+
+	msleep(50);
+	for (i = 0; i < 20; i++) {
+		ret = rt9471_i2c_read_byte(chip, RT9471_REG_STAT0, &regval);
+		if (ret == 0 && (regval & RT9471_ST_BC12_DONE_MASK))
+			break;
+		msleep(20);
+	}
+
+	ret = rt9471_i2c_read_byte(chip, RT9471_REG_STATUS, &regval);
+	if (ret == 0)
+		port = (regval & RT9471_PORTSTAT_MASK) >> RT9471_PORTSTAT_SHIFT;
+
+	switch (port) {
+	case RT9471_PORTSTAT_SDP:
+		type = STANDARD_HOST;
+		break;
+	case RT9471_PORTSTAT_CDP:
+		type = CHARGING_HOST;
+		break;
+	case RT9471_PORTSTAT_SAMSUNG_10W:
+	case RT9471_PORTSTAT_APPLE_12W:
+	case RT9471_PORTSTAT_DCP:
+		type = STANDARD_CHARGER;
+		break;
+	case RT9471_PORTSTAT_APPLE_5W:
+	case RT9471_PORTSTAT_APPLE_10W:
+	case RT9471_PORTSTAT_NSDP:
+		type = NONSTANDARD_CHARGER;
+		break;
+	default:
+		type = STANDARD_HOST;
+		break;
+	}
+	dev_info(chip->dev, "rt9471_detect_charger_type: port=0x%x type=%d (i=%d)\n",
+		 port, type, i);
+out:
+	rt9471_clr_bit(chip, RT9471_REG_DPDMDET, RT9471_BC12_EN_MASK);
+	Charger_Detect_Release();
+	return type;
+}
+EXPORT_SYMBOL(rt9471_detect_charger_type);
+
 static struct charger_ops rt9471_chg_ops = {
 	/* cable plug in/out for primary charger */
 	.plug_in = rt9471_plug_in,
@@ -3052,6 +3113,7 @@ static int rt9471_probe(struct i2c_client *client,
 		goto err_create_file;
 	}
 
+	g_rt9471_primary = chip;
 	__rt9471_dump_registers(chip);
 	dev_info(chip->dev, "%s successfully\n", __func__);
 	return 0;
