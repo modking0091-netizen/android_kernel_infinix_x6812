@@ -2534,7 +2534,6 @@ static int rt9471_enable_chg_type_det(struct charger_device *chg_dev, bool en)
 {
 	int ret = 0;
 #ifdef CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT
-#ifdef CONFIG_TCPC_CLASS
 	struct rt9471_chip *chip = dev_get_drvdata(&chg_dev->dev);
 
 	dev_info(chip->dev, "%s en = %d\n", __func__, en);
@@ -2545,7 +2544,6 @@ static int rt9471_enable_chg_type_det(struct charger_device *chg_dev, bool en)
 	mutex_unlock(&chip->bc12_lock);
 	if (ret < 0)
 		dev_notice(chip->dev, "%s en bc12 fail(%d)\n", __func__, ret);
-#endif /* CONFIG_TCPC_CLASS */
 #endif /* CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT */
 	return ret;
 }
