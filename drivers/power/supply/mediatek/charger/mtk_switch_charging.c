@@ -241,21 +241,26 @@ static void swchg_select_charging_current_limit(struct charger_manager *info)
 				info->data.ac_charger_input_current;
 		pdata->charging_current_limit =
 				info->data.ac_charger_current;
-		switch (info->usb_psy->desc->type) {
-		case POWER_SUPPLY_TYPE_USB_HVDCP:
-				pdata->input_current_limit = 2000000;
-				pdata->charging_current_limit = 3000000;
-				break;
-		case POWER_SUPPLY_TYPE_USB_HVDCP_3:
-				pdata->input_current_limit = 3000000;
-				pdata->charging_current_limit = 3000000;
-				break;
-		case POWER_SUPPLY_TYPE_USB_DCP:
-		default:
-				pdata->input_current_limit =
-				info->data.ac_charger_input_current;
-				pdata->charging_current_limit = 2000000;
-				break;
+		if (info->hvdcp20_is_connect) {
+			pdata->input_current_limit = 2000000;
+			pdata->charging_current_limit = 3000000;
+		} else {
+			switch (info->usb_psy->desc->type) {
+			case POWER_SUPPLY_TYPE_USB_HVDCP:
+					pdata->input_current_limit = 2000000;
+					pdata->charging_current_limit = 3000000;
+					break;
+			case POWER_SUPPLY_TYPE_USB_HVDCP_3:
+					pdata->input_current_limit = 3000000;
+					pdata->charging_current_limit = 3000000;
+					break;
+			case POWER_SUPPLY_TYPE_USB_DCP:
+			default:
+					pdata->input_current_limit =
+					info->data.ac_charger_input_current;
+					pdata->charging_current_limit = 2000000;
+					break;
+			}
 		}
 	}
 /* Huaqin add/modify/del for WXYFB-996 by miaozhichao at 2021/3/29 start */
@@ -642,6 +647,9 @@ static int mtk_switch_charging_current(struct charger_manager *info)
 	return 0;
 }
 
+extern int rt9471_hvdcp20_set_9v(bool en);
+extern int battery_get_vbus(void);
+
 static int mtk_switch_charging_run(struct charger_manager *info)
 {
 	struct switch_charging_alg_data *swchgalg = info->algorithm_data;
@@ -656,6 +664,32 @@ static int mtk_switch_charging_run(struct charger_manager *info)
 		mtk_pe20_check_charger(info);
 		if (mtk_pe20_get_is_connect(info) == false)
 			mtk_pe_check_charger(info);
+		if (info->enable_hvdcp20 && !info->hvdcp20_checked &&
+		    info->chr_type == STANDARD_CHARGER &&
+		    mtk_pe20_get_is_connect(info) == false &&
+		    mtk_pe_get_is_connect(info) == false &&
+		    info->enable_hv_charging &&
+		    battery_get_soc() < 90) {
+			int vbus_mv;
+
+			rt9471_hvdcp20_set_9v(true);
+			vbus_mv = battery_get_vbus();
+			if (vbus_mv >= 7500) {
+				info->hvdcp20_is_connect = true;
+				chr_err("hvdcp20: connected, vbus=%d mV\n",
+					vbus_mv);
+			} else {
+				rt9471_hvdcp20_set_9v(false);
+				info->hvdcp20_is_connect = false;
+				chr_err("hvdcp20: not connected, vbus=%d mV\n",
+					vbus_mv);
+			}
+			info->hvdcp20_checked = true;
+		} else if (info->hvdcp20_is_connect &&
+			   battery_get_soc() >= 90) {
+			rt9471_hvdcp20_set_9v(false);
+			info->hvdcp20_is_connect = false;
+		}
 	}
 
 	do {

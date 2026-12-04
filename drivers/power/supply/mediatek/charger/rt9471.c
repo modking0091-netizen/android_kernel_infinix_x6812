@@ -201,6 +201,8 @@ struct rt9471_chip {
 	struct rt9471_desc *desc;
 	u32 intr_gpio;
 	u32 ceb_gpio;
+	int hvdcp20_dp_gpio;
+	bool dm_0_6_flag;
 	int irq;
 	u8 irq_mask[RT9471_IRQIDX_MAX];
 #ifdef CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT
@@ -1902,6 +1904,23 @@ static int rt9471_parse_dt(struct rt9471_chip *chip)
 	dev_info(chip->dev, "%s intr_gpio = %u, ceb_gpio = %u\n",
 			    __func__, chip->intr_gpio, chip->ceb_gpio);
 
+	chip->hvdcp20_dp_gpio = of_get_named_gpio(parent_np, "hvdcp20_dp_gpio", 0);
+	if (gpio_is_valid(chip->hvdcp20_dp_gpio)) {
+		ret = devm_gpio_request_one(chip->dev, chip->hvdcp20_dp_gpio,
+					    GPIOF_OUT_INIT_LOW,
+					    "hvdcp20_dp_gpio");
+		if (ret < 0) {
+			dev_notice(chip->dev, "hvdcp20_dp_gpio request fail(%d)\n",
+				   ret);
+			chip->hvdcp20_dp_gpio = -EINVAL;
+		} else {
+			dev_info(chip->dev, "%s hvdcp20_dp_gpio = %d\n",
+				 __func__, chip->hvdcp20_dp_gpio);
+		}
+	} else {
+		chip->hvdcp20_dp_gpio = -EINVAL;
+	}
+
 	if (chip->ceb_gpio != U32_MAX) {
 		ret = devm_gpio_request_one(
 				chip->dev, chip->ceb_gpio, GPIOF_DIR_OUT,
@@ -2878,6 +2897,59 @@ out:
 	return type;
 }
 EXPORT_SYMBOL(rt9471_detect_charger_type);
+
+int rt9471_hvdcp20_set_9v(bool en)
+{
+	struct rt9471_chip *chip = g_rt9471_primary;
+	int ret = 0;
+
+	if (!chip)
+		return -ENODEV;
+
+	if (en) {
+		ret = rt9471_clr_bit(chip, RT9471_REG_DPDMDET,
+				     RT9471_BC12_EN_MASK);
+		if (ret < 0)
+			return ret;
+		msleep(500);
+		ret = rt9471_set_bit(chip, RT9471_REG_DPDMDET,
+				     RT9471_BC12_EN_MASK);
+		if (ret < 0)
+			return ret;
+		ret = rt9471_set_bit(chip, RT9471_REG_DPDMDET, BIT(0));
+		if (ret < 0)
+			return ret;
+		msleep(1800);
+
+		if (gpio_is_valid(chip->hvdcp20_dp_gpio))
+			gpio_direction_output(chip->hvdcp20_dp_gpio, 1);
+
+		ret = rt9471_enable_hidden_mode(chip, true);
+		if (ret >= 0) {
+			rt9471_i2c_write_byte(chip, 0x4F, 0x01);
+			rt9471_i2c_write_byte(chip, 0x4E, 0x60);
+			rt9471_enable_hidden_mode(chip, false);
+			chip->dm_0_6_flag = true;
+		}
+		msleep(250);
+	} else {
+		if (gpio_is_valid(chip->hvdcp20_dp_gpio))
+			gpio_direction_output(chip->hvdcp20_dp_gpio, 0);
+		rt9471_clr_bit(chip, RT9471_REG_DPDMDET, BIT(0));
+		if (chip->dm_0_6_flag) {
+			ret = rt9471_enable_hidden_mode(chip, true);
+			if (ret >= 0) {
+				rt9471_i2c_write_byte(chip, 0x4F, 0x01);
+				rt9471_i2c_write_byte(chip, 0x4E, 0x00);
+				rt9471_i2c_write_byte(chip, 0x4F, 0x00);
+				rt9471_enable_hidden_mode(chip, false);
+			}
+			chip->dm_0_6_flag = false;
+		}
+	}
+	return 0;
+}
+EXPORT_SYMBOL(rt9471_hvdcp20_set_9v);
 
 static struct charger_ops rt9471_chg_ops = {
 	/* cable plug in/out for primary charger */

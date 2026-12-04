@@ -1706,6 +1706,8 @@ static int mtk_charger_plug_in(struct charger_manager *info,
 	return 0;
 }
 
+extern int rt9471_hvdcp20_set_9v(bool en);
+
 static int mtk_charger_plug_out(struct charger_manager *info)
 {
 	struct charger_data *pdata1 = &info->chg1_data;
@@ -1714,6 +1716,9 @@ static int mtk_charger_plug_out(struct charger_manager *info)
 	chr_err("%s\n", __func__);
 	info->chr_type = CHARGER_UNKNOWN;
 	info->charger_thread_polling = false;
+	info->hvdcp20_is_connect = false;
+	info->hvdcp20_checked = false;
+	rt9471_hvdcp20_set_9v(false);
 
 	pdata1->disable_charging_count = 0;
 	pdata1->input_current_limit_by_aicl = -1;
@@ -2307,6 +2312,7 @@ static int mtk_charger_parse_dt(struct charger_manager *info,
 	info->enable_sw_jeita = of_property_read_bool(np, "enable_sw_jeita");
 	info->enable_pe_plus = of_property_read_bool(np, "enable_pe_plus");
 	info->enable_pe_2 = of_property_read_bool(np, "enable_pe_2");
+	info->enable_hvdcp20 = of_property_read_bool(np, "enable_hvdcp20");
 	info->enable_pe_4 = of_property_read_bool(np, "enable_pe_4");
 	info->enable_type_c = of_property_read_bool(np, "enable_type_c");
 	info->enable_dynamic_mivr =

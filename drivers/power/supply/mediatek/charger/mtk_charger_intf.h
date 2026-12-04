@@ -405,6 +405,11 @@ struct charger_manager {
 	bool enable_pe_2;
 	struct mtk_pe20 pe2;
 
+	/* hvdcp 2.0 */
+	bool enable_hvdcp20;
+	bool hvdcp20_is_connect;
+	bool hvdcp20_checked;
+
 	/* pe 4.0 */
 	bool enable_pe_4;
 	struct mtk_pe40 pe4;
