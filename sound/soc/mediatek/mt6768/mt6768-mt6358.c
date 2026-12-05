@@ -230,7 +230,8 @@ static void tran_audio_dt_init(void)
 	if (gpio_is_valid(tran_amp_type_gpio)) {
 		if (gpio_request(tran_amp_type_gpio, "tran_amp_type") == 0) {
 			gpio_direction_input(tran_amp_type_gpio);
-			tran_amp_type = gpio_get_value(tran_amp_type_gpio) & 1;
+			/* 0 = FourSemi PA (type 1), 1 = AW PA (type 0) */
+			tran_amp_type = !gpio_get_value(tran_amp_type_gpio);
 		}
 	}
 	if (gpio_is_valid(tran_extamp_gpio))
