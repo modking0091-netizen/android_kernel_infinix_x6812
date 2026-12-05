@@ -21,8 +21,10 @@ jobs:
         include:
           - variant: ksu
             enable_ksu: true
+            localversion: -X6812-ksu
           - variant: nonksu
             enable_ksu: false
+            localversion: -X6812-nksu
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -65,12 +67,15 @@ jobs:
           export PATH="$HOME/clang-r383902/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
+          export KBUILD_BUILD_USER=aadilansari5
+          export KBUILD_BUILD_HOST=ubuntu22.04
           DEFCONFIG="${{ github.event.inputs.defconfig || 'x6812_defconfig' }}"
           echo "Building defconfig: $DEFCONFIG (variant: ${{ matrix.variant }})"
 
           MAKE_ARGS=(
             O=out
             ARCH=arm64
+            LOCALVERSION="${{ matrix.localversion }}"
             CC=clang
             CLANG_TRIPLE=aarch64-linux-gnu-
             CROSS_COMPILE=aarch64-linux-gnu-
