@@ -1682,8 +1682,6 @@ void mtk_charger_int_handler(void)
 	_wake_up_charger(pinfo);
 }
 
-extern void lm3644_set_charging_led(bool en) __attribute__((weak));
-
 static int mtk_charger_plug_in(struct charger_manager *info,
 				enum charger_type chr_type)
 {
@@ -1696,8 +1694,6 @@ static int mtk_charger_plug_in(struct charger_manager *info,
 	info->vbusov_stat = false;
 
 	chr_err("mtk_is_charger_on plug in, type:%d\n", chr_type);
-	if (lm3644_set_charging_led)
-		lm3644_set_charging_led(true);
 	if (info->plug_in != NULL)
 		info->plug_in(info);
 
@@ -1723,8 +1719,6 @@ static int mtk_charger_plug_out(struct charger_manager *info)
 	info->hvdcp20_is_connect = false;
 	info->hvdcp20_checked = false;
 	rt9471_hvdcp20_set_9v(false);
-	if (lm3644_set_charging_led)
-		lm3644_set_charging_led(false);
 
 	pdata1->disable_charging_count = 0;
 	pdata1->input_current_limit_by_aicl = -1;

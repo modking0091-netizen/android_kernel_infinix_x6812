@@ -705,15 +705,9 @@ void mt_led_pwm_disable(int pwm_num)
 #endif
 }
 
-extern void lm3644_set_charging_led(bool en) __attribute__((weak));
-
 int mt_brightness_set_pmic(enum mt65xx_led_pmic pmic_type, u32 level, u32 div)
 {
 #ifdef CONFIG_MTK_PMIC_CHIP_MT6358
-	if (pmic_type == MT65XX_LED_PMIC_NLED_ISINK1 && lm3644_set_charging_led) {
-		lm3644_set_charging_led(level > 0);
-		return 0;
-	}
 	LEDS_DEBUG("%s, pmic_type = %d isink does not support this path\n",
 		__func__, pmic_type);
 #else
