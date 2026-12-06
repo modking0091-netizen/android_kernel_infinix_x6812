@@ -18,7 +18,7 @@ static enum EEPROM_I2C_DEV_IDX gi2c_dev_sel[IMGSENSOR_SENSOR_IDX_MAX_NUM] = {
 #ifdef CONFIG_TARGET_PRODUCT_MERLINCOMMON
 	I2C_DEV_IDX_2, /* sub */
 #else
-	I2C_DEV_IDX_3, /* sub */
+	I2C_DEV_IDX_2, /* sub */
 #endif
 	I2C_DEV_IDX_3, /* main2 */
 	I2C_DEV_IDX_2, /* sub2 */
