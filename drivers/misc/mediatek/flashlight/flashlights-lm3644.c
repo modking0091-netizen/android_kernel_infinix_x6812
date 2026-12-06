@@ -421,7 +421,7 @@ static void lm3644_chg_led_work_fn(struct work_struct *work)
 		lm3644_chg_pwm_phase = false;
 	}
 
-	/* 50Hz software PWM: 2ms ON, 18ms OFF (~10% of 0x01) */
+	/* 125Hz software PWM: 1.5ms ON, 6.5ms OFF (~19% of 0x01, flicker-free) */
 	lm3644_chg_pwm_phase = !lm3644_chg_pwm_phase;
 	if (lm3644_chg_pwm_phase) {
 		lm3644_reg_enable =
@@ -430,11 +430,11 @@ static void lm3644_chg_led_work_fn(struct work_struct *work)
 		lm3644_write_reg(lm3644_i2c_client,
 				 LM3644_REG_ENABLE, lm3644_reg_enable);
 		hrtimer_start(&lm3644_chg_pwm_timer,
-			      ktime_set(0, 2000 * 1000), HRTIMER_MODE_REL);
+			      ktime_set(0, 1500 * 1000), HRTIMER_MODE_REL);
 	} else {
 		lm3644_disable_ch1();
 		hrtimer_start(&lm3644_chg_pwm_timer,
-			      ktime_set(0, 18000 * 1000), HRTIMER_MODE_REL);
+			      ktime_set(0, 6500 * 1000), HRTIMER_MODE_REL);
 	}
 	mutex_unlock(&lm3644_mutex);
 }
