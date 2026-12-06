@@ -365,9 +365,14 @@ static int lm3644_disable(int channel)
 }
 
 static bool lm3644_chg_led_on;
+static bool lm3644_chg_led_want;
+static void lm3644_chg_led_work_fn(struct work_struct *work);
+static DECLARE_WORK(lm3644_chg_led_work, lm3644_chg_led_work_fn);
 
-void lm3644_set_charging_led(bool en)
+static void lm3644_chg_led_work_fn(struct work_struct *work)
 {
+	bool en = READ_ONCE(lm3644_chg_led_want);
+
 	if (!lm3644_i2c_client)
 		return;
 
@@ -385,8 +390,9 @@ void lm3644_set_charging_led(bool en)
 	if (en) {
 		lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN,
 				   LM3644_PINCTRL_PINSTATE_HIGH);
+		msleep(20);
 		lm3644_write_reg(lm3644_i2c_client,
-				 LM3644_REG_TORCH_LEVEL_LED1, 0x00);
+				 LM3644_REG_TORCH_LEVEL_LED1, 0x01);
 		lm3644_reg_enable =
 			(lm3644_reg_enable & ~LM3644_MASK_ENABLE_LED1) |
 			LM3644_ENABLE_LED1_TORCH;
@@ -402,6 +408,13 @@ void lm3644_set_charging_led(bool en)
 		lm3644_chg_led_on = false;
 	}
 	mutex_unlock(&lm3644_mutex);
+}
+
+void lm3644_set_charging_led(bool en)
+{
+	WRITE_ONCE(lm3644_chg_led_want, en);
+	if (lm3644_i2c_client)
+		schedule_work(&lm3644_chg_led_work);
 }
 EXPORT_SYMBOL(lm3644_set_charging_led);
 
@@ -857,6 +870,9 @@ static int lm3644_i2c_probe(
 		goto err_free;
 	}
 	lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN, LM3644_PINCTRL_PINSTATE_LOW);
+
+	if (READ_ONCE(lm3644_chg_led_want))
+		schedule_work(&lm3644_chg_led_work);
 
 	pr_debug("i2c probe done.\n");
 
