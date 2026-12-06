@@ -392,7 +392,7 @@ static void lm3644_chg_led_work_fn(struct work_struct *work)
 				   LM3644_PINCTRL_PINSTATE_HIGH);
 		msleep(20);
 		lm3644_write_reg(lm3644_i2c_client,
-				 LM3644_REG_TORCH_LEVEL_LED1, 0x01);
+				 LM3644_REG_TORCH_LEVEL_LED1, 0x00);
 		lm3644_reg_enable =
 			(lm3644_reg_enable & ~LM3644_MASK_ENABLE_LED1) |
 			LM3644_ENABLE_LED1_TORCH;
