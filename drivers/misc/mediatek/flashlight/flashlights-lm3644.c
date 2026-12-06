@@ -364,10 +364,24 @@ static int lm3644_disable(int channel)
 	return 0;
 }
 
+#include <linux/hrtimer.h>
+
 static bool lm3644_chg_led_on;
 static bool lm3644_chg_led_want;
+static bool lm3644_chg_pwm_phase;
+static struct hrtimer lm3644_chg_pwm_timer;
+static bool lm3644_chg_pwm_inited;
 static void lm3644_chg_led_work_fn(struct work_struct *work);
 static DECLARE_WORK(lm3644_chg_led_work, lm3644_chg_led_work_fn);
+
+static enum hrtimer_restart lm3644_chg_pwm_cb(struct hrtimer *timer)
+{
+	if (!READ_ONCE(lm3644_chg_led_want))
+		return HRTIMER_NORESTART;
+
+	schedule_work(&lm3644_chg_led_work);
+	return HRTIMER_NORESTART;
+}
 
 static void lm3644_chg_led_work_fn(struct work_struct *work)
 {
@@ -377,42 +391,65 @@ static void lm3644_chg_led_work_fn(struct work_struct *work)
 		return;
 
 	mutex_lock(&lm3644_mutex);
-	if (en == lm3644_chg_led_on) {
-		mutex_unlock(&lm3644_mutex);
-		return;
-	}
 	if (lm3644_level_ch1 >= 0 &&
 	    (lm3644_reg_enable & LM3644_MASK_ENABLE_LED1)) {
 		mutex_unlock(&lm3644_mutex);
 		return;
 	}
 
-	if (en) {
+	if (!en) {
+		if (lm3644_chg_led_on) {
+			lm3644_disable_ch1();
+			if (!(lm3644_reg_enable & LM3644_MASK_ENABLE_LED2) &&
+			    !use_count)
+				lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN,
+						   LM3644_PINCTRL_PINSTATE_LOW);
+			lm3644_chg_led_on = false;
+		}
+		lm3644_chg_pwm_phase = false;
+		mutex_unlock(&lm3644_mutex);
+		return;
+	}
+
+	if (!lm3644_chg_led_on) {
 		lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN,
 				   LM3644_PINCTRL_PINSTATE_HIGH);
 		msleep(20);
 		lm3644_write_reg(lm3644_i2c_client,
-				 LM3644_REG_TORCH_LEVEL_LED1, 0x00);
+				 LM3644_REG_TORCH_LEVEL_LED1, 0x01);
+		lm3644_chg_led_on = true;
+		lm3644_chg_pwm_phase = false;
+	}
+
+	/* 50Hz software PWM: 2ms ON, 18ms OFF (~10% of 0x01) */
+	lm3644_chg_pwm_phase = !lm3644_chg_pwm_phase;
+	if (lm3644_chg_pwm_phase) {
 		lm3644_reg_enable =
 			(lm3644_reg_enable & ~LM3644_MASK_ENABLE_LED1) |
 			LM3644_ENABLE_LED1_TORCH;
 		lm3644_write_reg(lm3644_i2c_client,
 				 LM3644_REG_ENABLE, lm3644_reg_enable);
-		lm3644_chg_led_on = true;
+		hrtimer_start(&lm3644_chg_pwm_timer,
+			      ktime_set(0, 2000 * 1000), HRTIMER_MODE_REL);
 	} else {
 		lm3644_disable_ch1();
-		if (!(lm3644_reg_enable & LM3644_MASK_ENABLE_LED2) &&
-		    !use_count)
-			lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN,
-					   LM3644_PINCTRL_PINSTATE_LOW);
-		lm3644_chg_led_on = false;
+		hrtimer_start(&lm3644_chg_pwm_timer,
+			      ktime_set(0, 18000 * 1000), HRTIMER_MODE_REL);
 	}
 	mutex_unlock(&lm3644_mutex);
 }
 
 void lm3644_set_charging_led(bool en)
 {
+	if (!lm3644_chg_pwm_inited) {
+		hrtimer_init(&lm3644_chg_pwm_timer, CLOCK_MONOTONIC,
+			     HRTIMER_MODE_REL);
+		lm3644_chg_pwm_timer.function = lm3644_chg_pwm_cb;
+		lm3644_chg_pwm_inited = true;
+	}
 	WRITE_ONCE(lm3644_chg_led_want, en);
+	if (!en)
+		hrtimer_cancel(&lm3644_chg_pwm_timer);
 	if (lm3644_i2c_client)
 		schedule_work(&lm3644_chg_led_work);
 }
