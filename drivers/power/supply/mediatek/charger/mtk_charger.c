@@ -1671,7 +1671,7 @@ void mtk_charger_int_handler(void)
 		charger_manager_notifier(pinfo, CHARGER_NOTIFY_STOP_CHARGING);
 	} else {
 		temp = battery_get_bat_temperature();
-		pr_err("dhx---temp:%d\n", temp);
+		pr_debug("dhx---temp:%d\n", temp);
 		/*K19A HQ-133625 K19A charger of status by wangqi at 2021/4/29 start*/
 		if (temp >= -10 && temp <= 60)
 		/*K19A HQ-133625 K19A charger of status by wangqi at 2021/4/29 end*/
