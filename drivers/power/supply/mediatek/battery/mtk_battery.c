@@ -133,6 +133,8 @@ static enum power_supply_property battery_props[] = {
 	POWER_SUPPLY_PROP_TECHNOLOGY,
 	POWER_SUPPLY_PROP_CYCLE_COUNT,
 	POWER_SUPPLY_PROP_CAPACITY,
+	POWER_SUPPLY_PROP_CAPACITY_LEVEL,
+	POWER_SUPPLY_PROP_TIME_TO_FULL_NOW,
 	POWER_SUPPLY_PROP_CURRENT_NOW,
 	POWER_SUPPLY_PROP_CURRENT_AVG,
 	POWER_SUPPLY_PROP_VOLTAGE_NOW,
@@ -612,6 +614,55 @@ static int battery_get_property(struct power_supply *psy,
 		}
 		/* Huaqin add for HQ-124361 by miaozhichao at 2021/5/14 end */
 		break;
+	case POWER_SUPPLY_PROP_CAPACITY_LEVEL:
+	{
+		int cap = (gm.fixed_uisoc != 0xffff) ? gm.fixed_uisoc : data->BAT_CAPACITY;
+
+		if (data->BAT_STATUS == POWER_SUPPLY_STATUS_FULL || cap >= 100)
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_FULL;
+		else if (cap >= 80)
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_HIGH;
+		else if (cap >= 20)
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_NORMAL;
+		else if (cap >= 5)
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_LOW;
+		else if (cap >= 0)
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_CRITICAL;
+		else
+			val->intval = POWER_SUPPLY_CAPACITY_LEVEL_UNKNOWN;
+		break;
+	}
+	case POWER_SUPPLY_PROP_TIME_TO_FULL_NOW:
+	{
+		int cap = (gm.fixed_uisoc != 0xffff) ? gm.fixed_uisoc : data->BAT_CAPACITY;
+		int qfull_uah = gm.algo_qmax * gm.aging_factor / 100;
+		int curr_ua;
+		u64 rem_uah;
+
+		if (data->BAT_STATUS == POWER_SUPPLY_STATUS_FULL || cap >= 100) {
+			val->intval = 0;
+			break;
+		}
+		if (data->BAT_STATUS != POWER_SUPPLY_STATUS_CHARGING || cap < 0) {
+			val->intval = -1;
+			break;
+		}
+		if (qfull_uah <= 0)
+			qfull_uah = (gm.battery_id == 0 || gm.battery_id == 1) ? 5000000 : 6000000;
+		gauge_get_current(&fgcurrent);
+		curr_ua = (fgcurrent < 0 ? -fgcurrent : fgcurrent) * 100;
+		if (curr_ua <= 10000) {
+			int avg = battery_get_bat_avg_current();
+			curr_ua = (avg < 0 ? -avg : avg) * 100;
+		}
+		if (curr_ua <= 10000) {
+			val->intval = -1;
+			break;
+		}
+		rem_uah = (u64)qfull_uah * (100 - cap) / 100;
+		val->intval = (int)div_u64(rem_uah * 3600, curr_ua);
+		break;
+	}
 	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
 		/*K19A HQ-124115 K19A charger of charge_full_design by wangqi at 2021/4/22 start*/
 		if(gm.battery_id == 0 || gm.battery_id == 1)
