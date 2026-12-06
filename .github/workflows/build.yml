@@ -58,7 +58,7 @@ jobs:
       - name: Setup KernelSU
         if: matrix.enable_ksu
         run: |
-          curl -LSs "https://raw.githubusercontent.com/tiann/KernelSU/v0.9.5/kernel/setup.sh" | bash -s v0.9.5
+          curl -LSs "https://raw.githubusercontent.com/rifsxd/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
           DEFCONFIG="${{ github.event.inputs.defconfig || 'x6812_defconfig' }}"
           printf '\nCONFIG_KSU=y\nCONFIG_KPROBES=y\nCONFIG_HAVE_KPROBES=y\nCONFIG_KPROBE_EVENTS=y\nCONFIG_OVERLAY_FS=y\n' >> "arch/arm64/configs/$DEFCONFIG"
 
