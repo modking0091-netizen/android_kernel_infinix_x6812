@@ -364,6 +364,47 @@ static int lm3644_disable(int channel)
 	return 0;
 }
 
+static bool lm3644_chg_led_on;
+
+void lm3644_set_charging_led(bool en)
+{
+	if (!lm3644_i2c_client)
+		return;
+
+	mutex_lock(&lm3644_mutex);
+	if (en == lm3644_chg_led_on) {
+		mutex_unlock(&lm3644_mutex);
+		return;
+	}
+	if (lm3644_level_ch1 >= 0 &&
+	    (lm3644_reg_enable & LM3644_MASK_ENABLE_LED1)) {
+		mutex_unlock(&lm3644_mutex);
+		return;
+	}
+
+	if (en) {
+		lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN,
+				   LM3644_PINCTRL_PINSTATE_HIGH);
+		lm3644_write_reg(lm3644_i2c_client,
+				 LM3644_REG_TORCH_LEVEL_LED1, 0x00);
+		lm3644_reg_enable =
+			(lm3644_reg_enable & ~LM3644_MASK_ENABLE_LED1) |
+			LM3644_ENABLE_LED1_TORCH;
+		lm3644_write_reg(lm3644_i2c_client,
+				 LM3644_REG_ENABLE, lm3644_reg_enable);
+		lm3644_chg_led_on = true;
+	} else {
+		lm3644_disable_ch1();
+		if (!(lm3644_reg_enable & LM3644_MASK_ENABLE_LED2) &&
+		    !use_count)
+			lm3644_pinctrl_set(LM3644_PINCTRL_PIN_HWEN,
+					   LM3644_PINCTRL_PINSTATE_LOW);
+		lm3644_chg_led_on = false;
+	}
+	mutex_unlock(&lm3644_mutex);
+}
+EXPORT_SYMBOL(lm3644_set_charging_led);
+
 /* set flashlight level */
 static int lm3644_set_level_ch1(int level)
 {

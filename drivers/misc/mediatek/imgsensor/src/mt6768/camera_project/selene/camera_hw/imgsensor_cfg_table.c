@@ -106,7 +106,7 @@ struct IMGSENSOR_HW_CFG imgsensor_custom_config[] = {
 };
 
 struct IMGSENSOR_HW_POWER_SEQ platform_power_sequence[] = {
-#ifdef MIPI_SWITCH
+#if 0 /* X6812 has no MIPI_SWITCH */
 	{
 		PLATFORM_POWER_SEQ_NAME,
 		{
