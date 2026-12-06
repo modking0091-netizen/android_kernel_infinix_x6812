@@ -30,8 +30,12 @@ struct IMGSENSOR_INIT_FUNC_LIST kdSensorList[MAX_NUM_OF_SUPPORT_SENSOR] = {
 #endif
 	/* idx 2: s5kjn1ext2 placeholder */
 	{0x38e2, "s5kjn1ext2_mipi_raw", NULL},
-	/* idx 3: gc8034 placeholder */
-	{0x8044, "gc8034_mipi_raw", NULL},
+	/* idx 3: gc8034_mipi_raw */
+#if defined(GC8034_MIPI_RAW)
+	{GC8034_SENSOR_ID,
+	SENSOR_DRVNAME_GC8034_MIPI_RAW,
+	GC8034_MIPI_RAW_SensorInit},
+#endif
 	/* idx 4: gc08a3_mipi_raw */
 #if defined(GC08A3_MIPI_RAW)
 	{GC08A3_SENSOR_ID,
@@ -43,6 +47,12 @@ struct IMGSENSOR_INIT_FUNC_LIST kdSensorList[MAX_NUM_OF_SUPPORT_SENSOR] = {
 	{GC02M1B_SENSOR_ID1,
 	SENSOR_DRVNAME_GC02M1B_MIPI_RAW,
 	GC02M1B_SUNNY_MIPI_RAW_SensorInit},
+#endif
+	/* idx 6: gc6153_serial_yuv */
+#if defined(GC6153_SERIAL_YUV)
+	{GC6153_SENSOR_ID,
+	SENSOR_DRVNAME_GC6153_SERIAL_YUV,
+	GC6153_SERIAL_YUV_SensorInit},
 #endif
 	/*  ADD sensor driver before this line */
 	{0, {0}, NULL}, /* end of list */
