@@ -430,7 +430,7 @@ static int bms_get_property(struct power_supply *psy,
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_FULL:
 /*K19A HQ-138551 K19A charger of charge_full by miaozhichao at 2021/6/2 start*/
-		pr_err("gm.algo_qmax:%d gm.aging_factor:%d\n", gm.algo_qmax, gm.aging_factor);
+		pr_debug("gm.algo_qmax:%d gm.aging_factor:%d\n", gm.algo_qmax, gm.aging_factor);
 		val->intval = gm.algo_qmax * gm.aging_factor / 100;
 		break;
 /*K19A HQ-138551 K19A charger of charge_full by miaozhichao at 2021/6/2 end*/
@@ -572,7 +572,7 @@ static int battery_get_property(struct power_supply *psy,
 #else
 		type = mt_get_charger_type();
 #endif
-		pr_err("ljj charger_dev_get_charger_type = %d\n",type);
+		pr_debug("ljj charger_dev_get_charger_type = %d\n",type);
 		if (type > 9 || type < 0)
 			type = 0;
 		val->intval = type;
@@ -683,7 +683,7 @@ static int battery_get_property(struct power_supply *psy,
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_FULL:
 /*K19A HQ-138551 K19A charger of charge_full by miaozhichao at 2021/6/2 start*/
-		pr_err("gm.algo_qmax:%d gm.aging_factor:%d\n", gm.algo_qmax, gm.aging_factor);
+		pr_debug("gm.algo_qmax:%d gm.aging_factor:%d\n", gm.algo_qmax, gm.aging_factor);
 		val->intval = gm.algo_qmax * gm.aging_factor / 100;
 		break;
 /*K19A HQ-138551 K19A charger of charge_full by miaozhichao at 2021/6/2 end*/
