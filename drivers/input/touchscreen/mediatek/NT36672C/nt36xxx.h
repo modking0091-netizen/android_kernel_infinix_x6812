@@ -86,7 +86,7 @@ void nvt_lockdown_proc_deinit(void);
 #define NVT_IRQ_SWITCH
 //---Touch info.---
 #define TOUCH_DEFAULT_MAX_WIDTH 1080
-#define TOUCH_DEFAULT_MAX_HEIGHT 2400
+#define TOUCH_DEFAULT_MAX_HEIGHT 2460
 #define TOUCH_MAX_FINGER_NUM 10
 #define TOUCH_KEY_NUM 0
 #define	WAKEUP_OFF		0x04
