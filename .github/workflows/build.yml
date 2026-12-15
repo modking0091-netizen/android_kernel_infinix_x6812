@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - xos16
+      - master
   workflow_dispatch:
     inputs:
       defconfig:

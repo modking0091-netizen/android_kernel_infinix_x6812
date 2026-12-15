@@ -669,7 +669,7 @@ config UCLAMP_TASK
 
 config UCLAMP_GROUPS_COUNT
 	int "Number of different utilization clamp values supported"
-	range 0 32
+	range 0 64
 	default 5
 	depends on UCLAMP_TASK
 	help
