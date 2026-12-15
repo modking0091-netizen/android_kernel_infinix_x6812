@@ -59,6 +59,7 @@ jobs:
         if: matrix.enable_ksu
         run: |
           curl -LSs "https://raw.githubusercontent.com/rifsxd/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
+          python3 -c "p='KernelSU-Next/kernel/feature/adb_root.c'; s=open(p).read(); t='if (likely(is_exec_adbd(filename_user) != 1)) {'; assert t in s; open(p,'w').write(s.replace(t, 'return 0; /* avoid atomic sys_enter sleep on 4.14 */\n    ' + t))"
           DEFCONFIG="${{ github.event.inputs.defconfig || 'x6812_defconfig' }}"
           printf '\nCONFIG_KSU=y\nCONFIG_KPROBES=y\nCONFIG_HAVE_KPROBES=y\nCONFIG_KPROBE_EVENTS=y\nCONFIG_OVERLAY_FS=y\n' >> "arch/arm64/configs/$DEFCONFIG"
 
