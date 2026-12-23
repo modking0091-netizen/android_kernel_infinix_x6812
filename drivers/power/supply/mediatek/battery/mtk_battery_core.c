@@ -425,7 +425,7 @@ void fgauge_get_profile_id(void)
 	}else if (id_volt >= SECRET_MIN_VOLTAGE && id_volt <= SECRET_MAX_VOLTAGE) {
 		gm.battery_id = 4;
 	}else {
-		gm.battery_id = 5;
+		gm.battery_id = 0;
 	}
 	/*K19A HQ-123457 K19A charger of profile by wangqi at 2021/4/22 end*/
 	pr_err("[%s]Battery id (%d) volt (%d)\n",
