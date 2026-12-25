@@ -435,12 +435,7 @@ static int bms_get_property(struct power_supply *psy,
 		break;
 /*K19A HQ-138551 K19A charger of charge_full by miaozhichao at 2021/6/2 end*/
 	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
-		/*K19A HQ-143121 K19A charger of charge_full_design by miaozhichao at 2021/6/25 start*/
-		if(gm.battery_id == 0 || gm.battery_id == 1)
-			val->intval = 5000000;
-		else
-			val->intval = 6000000;
-		/*K19A HQ-143121 K19A charger of charge_full_design by miaozhichao at 2021/6/25 end*/
+		val->intval = 5000000;
 		break;
 	case POWER_SUPPLY_PROP_RESISTANCE:
 		val->intval = 140000;
@@ -648,7 +643,7 @@ static int battery_get_property(struct power_supply *psy,
 			break;
 		}
 		if (qfull_uah <= 0)
-			qfull_uah = (gm.battery_id == 0 || gm.battery_id == 1) ? 5000000 : 6000000;
+			qfull_uah = 5000000;
 		gauge_get_current(&fgcurrent);
 		curr_ua = (fgcurrent < 0 ? -fgcurrent : fgcurrent) * 100;
 		if (curr_ua <= 10000) {
@@ -664,12 +659,7 @@ static int battery_get_property(struct power_supply *psy,
 		break;
 	}
 	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
-		/*K19A HQ-124115 K19A charger of charge_full_design by wangqi at 2021/4/22 start*/
-		if(gm.battery_id == 0 || gm.battery_id == 1)
-			val->intval = 5000000;
-		else
-			val->intval = 6000000;
-		/*K19A HQ-124115 K19A charger of charge_full_design by wangqi at 2021/4/22 end*/
+		val->intval = 5000000;
 		break;
 	case POWER_SUPPLY_PROP_CURRENT_NOW:
 		b_ischarging = gauge_get_current(&fgcurrent);
