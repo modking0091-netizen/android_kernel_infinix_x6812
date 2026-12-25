@@ -60,7 +60,7 @@ jobs:
         run: |
           curl -LSs "https://raw.githubusercontent.com/rifsxd/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
           python3 -c "p='KernelSU-Next/kernel/feature/adb_root.c'; s=open(p).read(); t='if (likely(is_exec_adbd(filename_user) != 1)) {'; assert t in s; open(p,'w').write(s.replace(t, 'return 0; /* avoid atomic sys_enter sleep on 4.14 */\n    ' + t))"
-          python3 -c "import os, re; p='KernelSU-Next/kernel/policy/uid_policy.c'; os.path.exists(p) and open(p,'w').write(re.sub(r'\bEPOLLRDNORM\b','POLLRDNORM',re.sub(r'\bEPOLLIN\b','POLLIN',re.sub(r'\b__poll_t\b','unsigned int',open(p).read()))))"
+          python3 -c "import os, re; p='KernelSU-Next/kernel/policy/uid_policy.c'; s=open(p).read() if os.path.exists(p) else ''; s and open(p,'w').write(re.sub(r'\bEPOLLRDNORM\b','POLLRDNORM',re.sub(r'\bEPOLLIN\b','POLLIN',re.sub(r'\b__poll_t\b','unsigned int',s))))"
           DEFCONFIG="${{ github.event.inputs.defconfig || 'x6812_defconfig' }}"
           printf '\nCONFIG_KSU=y\nCONFIG_KPROBES=y\nCONFIG_HAVE_KPROBES=y\nCONFIG_KPROBE_EVENTS=y\nCONFIG_OVERLAY_FS=y\n' >> "arch/arm64/configs/$DEFCONFIG"
 
